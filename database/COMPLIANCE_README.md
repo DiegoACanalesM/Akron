@@ -23,8 +23,8 @@ archivo oficial `verificar_proyecto.sql`. No modifica código Java.
 3. Ejecutar `06_compliance_schemas.sql`.
 4. Ejecutar `07_compliance_reports_audit.sql`.
 5. Ejecutar `08_compliance_security_indexes.sql`.
-6. Establecer una contraseña segura para `akron_app` fuera del repositorio.
-7. Configurar el entorno Java con `AKRON_DB_USER=akron_app` y
+6. Establecer una contraseña segura para `rol_aplicacion` fuera del repositorio.
+7. Configurar el entorno Java con `AKRON_DB_USER=rol_aplicacion` y
    `AKRON_DB_PASSWORD` sin guardar la contraseña en archivos versionados.
 8. Ejecutar `09_validation_seed.sql` únicamente en la base desechable de
    evaluación.
@@ -41,14 +41,14 @@ aplicación después de la migración.
 
 ## Seguridad
 
-El rol `akron_app` se crea sin contraseña. Establecerla por un canal local
-seguro, por ejemplo con el comando interactivo `\password akron_app` en psql.
+El rol `rol_aplicacion` se crea sin contraseña. Establecerla por un canal local
+seguro, por ejemplo con el comando interactivo `\password rol_aplicacion` en psql.
 No incluir contraseñas reales en SQL versionado.
 
 Los tres roles de grupo son:
-- `akron_readonly`: lectura.
-- `akron_operator`: operaciones CRUD de la aplicación.
-- `akron_admin`: administración de datos.
+- `rol_lectura`: lectura.
+- `rol_operacion`: operaciones CRUD de la aplicación.
+- `rol_administracion`: administración de datos.
 
 ## Limitaciones conocidas que deben probarse
 
@@ -60,3 +60,19 @@ Los tres roles de grupo son:
 - La semilla académica requiere un usuario activo y catálogos base creados.
 - El verificador comprueba cantidades y estructura; la calidad funcional se
   debe demostrar con las pruebas y el informe del proyecto.
+
+
+## Convenciones académicas y compatibilidad
+
+Las vistas oficiales están en `reportes` y usan el prefijo `v_`. Se conservan
+alias de compatibilidad `public.vw_*` para no romper consultas existentes que
+pudieran referenciar los nombres anteriores.
+
+Los roles PostgreSQL usan el prefijo `rol_`: `rol_lectura`,
+`rol_operacion`, `rol_administracion` y `rol_aplicacion`. Configurar
+`AKRON_DB_USER=rol_aplicacion` y `AKRON_DB_PASSWORD` en el entorno, sin
+cambiar código Java.
+
+Los nombres plurales de las tablas se conservan por compatibilidad con las
+consultas Java actuales. La guía pide tablas en singular; esta diferencia queda
+documentada como decisión de compatibilidad y debe revisarse con el docente.
