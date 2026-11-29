@@ -4,6 +4,7 @@ import com.negocio.analitica.model.Product;
 import com.negocio.analitica.security.AuthenticatedSession;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
@@ -76,6 +77,7 @@ public final class MainView extends BorderPane {
             if (Math.abs(event.getSceneX() - dragSceneX) > 4
                     || Math.abs(event.getSceneY() - dragSceneY) > 4) {
                 notificationDragged = true;
+                Platform.runLater(() -> notificationDragged = false);
             }
         });
 
