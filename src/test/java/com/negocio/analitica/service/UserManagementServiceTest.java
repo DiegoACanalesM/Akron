@@ -46,7 +46,7 @@ class UserManagementServiceTest {
     void bootstrapCreatesOwnerOnlyForEmptyDatabaseAndClearsPassword() {
         FakeUserRepository repository = new FakeUserRepository();
         UserManagementService service = new UserManagementService(repository, hasher);
-        char[] password = "long-secure-password".toCharArray();
+        char[] password = "LongSecure123".toCharArray();
 
         service.bootstrapOwner("owner", "Business Owner", password);
 
@@ -63,7 +63,7 @@ class UserManagementServiceTest {
 
         assertThrows(IllegalStateException.class,
                 () -> service.bootstrapOwner("owner", "Business Owner",
-                        "long-secure-password".toCharArray()));
+                        "LongSecure123".toCharArray()));
         assertNull(repository.createdUser);
     }
 
@@ -76,7 +76,7 @@ class UserManagementServiceTest {
 
         assertThrows(SecurityException.class,
                 () -> service.createEmployee(employee, "newuser", "New User",
-                        "long-secure-password".toCharArray()));
+                        "LongSecure123".toCharArray()));
         assertNull(repository.createdUser);
     }
 
@@ -86,7 +86,7 @@ class UserManagementServiceTest {
         UserManagementService service = new UserManagementService(repository, hasher);
 
         service.createEmployee(ownerSession(), "cashier", "Cashier",
-                "long-secure-password".toCharArray());
+                "LongSecure123".toCharArray());
 
         assertEquals("EMPLOYEE", repository.createdRole);
         assertEquals("cashier", repository.createdUser.getUsername());
