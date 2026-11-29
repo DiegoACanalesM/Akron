@@ -7,23 +7,30 @@ import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.util.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Main desktop shell with navigation and low-stock notifications. */
+/** Main desktop shell with navigation and draggable low-stock notifications. */
 public final class MainView extends BorderPane {
     private final DesktopContext context;
     private final AuthenticatedSession session;
     private final VBox navigation = new VBox(8);
     private final StackPane content = new StackPane();
     private final Map<String, Button> navButtons = new LinkedHashMap<>();
-    private final Button notificationButton = new Button();
+    private final Button notificationButton = new Button("🔔");
+    private final Label notificationCount = new Label("0");
     private final VBox notificationList = new VBox(8);
     private final VBox notificationPanel = new VBox(10);
     private final Timeline notificationRefresh;
+    private boolean notificationDragged;
+    private double dragSceneX;
+    private double dragSceneY;
+    private double dragStartX;
+    private double dragStartY;
 
     public MainView(DesktopContext context, AuthenticatedSession session, Runnable logout) {
         this.context = context;
@@ -50,8 +57,26 @@ public final class MainView extends BorderPane {
     private VBox buildNotificationOverlay() {
         notificationButton.getStyleClass().add("notification-button");
         notificationButton.setOnAction(event -> {
+            if (notificationDragged) {
+                notificationDragged = false;
+                return;
+            }
             notificationPanel.setVisible(!notificationPanel.isVisible());
             notificationPanel.setManaged(notificationPanel.isVisible());
+        });
+
+        StackPane bubble = new StackPane(notificationButton, notificationCount);
+        bubble.setAlignment(Pos.TOP_RIGHT);
+        notificationCount.getStyleClass().add("notification-count");
+        StackPane.setAlignment(notificationCount, Pos.TOP_RIGHT);
+        notificationCount.setMouseTransparent(true);
+        bubble.setOnMousePressed(this::startNotificationDrag);
+        bubble.setOnMouseDragged(this::dragNotificationBubble);
+        bubble.setOnMouseReleased(event -> {
+            if (Math.abs(event.getSceneX() - dragSceneX) > 4
+                    || Math.abs(event.getSceneY() - dragSceneY) > 4) {
+                notificationDragged = true;
+            }
         });
 
         Label panelTitle = new Label("Productos con stock bajo");
@@ -65,13 +90,38 @@ public final class MainView extends BorderPane {
         notificationPanel.setVisible(false);
         notificationPanel.setManaged(false);
 
-        VBox overlay = new VBox(8, notificationButton, notificationPanel);
-        overlay.setAlignment(Pos.TOP_RIGHT);
-        overlay.setMaxWidth(360);
-        overlay.setPickOnBounds(false);
-        StackPane.setAlignment(overlay, Pos.TOP_RIGHT);
-        StackPane.setMargin(overlay, new Insets(16, 20, 0, 0));
-        return overlay;
+        VBox floating = new VBox(9, bubble, notificationPanel);
+        floating.setAlignment(Pos.TOP_RIGHT);
+        floating.setMaxWidth(360);
+        floating.setPickOnBounds(false);
+        StackPane.setAlignment(floating, Pos.TOP_RIGHT);
+        StackPane.setMargin(floating, new Insets(16, 20, 0, 0));
+        return floating;
+    }
+
+    private void startNotificationDrag(MouseEvent event) {
+        dragSceneX = event.getSceneX();
+        dragSceneY = event.getSceneY();
+        dragStartX = getNotificationOverlay().getTranslateX();
+        dragStartY = getNotificationOverlay().getTranslateY();
+        notificationDragged = false;
+    }
+
+    private void dragNotificationBubble(MouseEvent event) {
+        double deltaX = event.getSceneX() - dragSceneX;
+        double deltaY = event.getSceneY() - dragSceneY;
+        if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) notificationDragged = true;
+        getNotificationOverlay().setTranslateX(dragStartX + deltaX);
+        getNotificationOverlay().setTranslateY(dragStartY + deltaY);
+        event.consume();
+    }
+
+    private VBox getNotificationOverlay() {
+        StackPane workspace = (StackPane) getCenter();
+        for (javafx.scene.Node node : workspace.getChildren()) {
+            if (node instanceof VBox box && box.getChildren().contains(notificationPanel)) return box;
+        }
+        throw new IllegalStateException("No se encontró la burbuja de notificaciones.");
     }
 
     private void refreshLowStockNotifications() {
@@ -81,7 +131,9 @@ public final class MainView extends BorderPane {
                     .filter(product -> product.getStock() <= product.getMinimumStock())
                     .toList();
 
-            notificationButton.setText("⚠ Stock bajo (" + lowStockProducts.size() + ")");
+            notificationButton.setText("🔔");
+            notificationCount.setText(String.valueOf(lowStockProducts.size()));
+            notificationCount.setVisible(!lowStockProducts.isEmpty());
             notificationList.getChildren().clear();
             if (lowStockProducts.isEmpty()) {
                 Label empty = new Label("No hay productos con stock bajo.");
@@ -101,7 +153,9 @@ public final class MainView extends BorderPane {
                 notificationList.getChildren().add(item);
             }
         } catch (RuntimeException error) {
-            notificationButton.setText("⚠ Notificaciones");
+            notificationButton.setText("🔔");
+            notificationCount.setText("!");
+            notificationCount.setVisible(true);
             notificationList.getChildren().setAll(
                     new Label("No se pudieron consultar las existencias."));
         }
@@ -130,8 +184,16 @@ public final class MainView extends BorderPane {
         logoutButton.getStyleClass().add("nav-button");
         logoutButton.setMaxWidth(Double.MAX_VALUE);
         logoutButton.setOnAction(event -> {
-            if (notificationRefresh != null) notificationRefresh.stop();
-            logout.run();
+            Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+            confirmation.setTitle("Confirmar cierre de sesión");
+            confirmation.setHeaderText("¿Deseas cerrar la sesión?");
+            confirmation.setContentText("Tendrás que iniciar sesión nuevamente para volver a AKRON.");
+            confirmation.getButtonTypes().setAll(ButtonType.CANCEL, ButtonType.OK);
+            confirmation.initOwner(getScene() == null ? null : getScene().getWindow());
+            confirmation.showAndWait().filter(response -> response == ButtonType.OK).ifPresent(response -> {
+                if (notificationRefresh != null) notificationRefresh.stop();
+                logout.run();
+            });
         });
         sidebar.getChildren().addAll(logo, subtitle, navigation, spacer, logoutButton);
         return sidebar;
