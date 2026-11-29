@@ -74,18 +74,19 @@ public final class CategoriesView extends VBox {
         column.setCellValueFactory(cell -> new javafx.beans.property.SimpleObjectProperty<>(cell.getValue()));
         column.setCellFactory(ignored -> new TableCell<>() {
             private final Button edit = new Button("Editar");
-            private final Button deactivate = new Button("Desactivar");
-            private final HBox actions = new HBox(8, edit, deactivate);
+            private final Button toggleActive = new Button();
+            private final HBox actions = new HBox(8, edit, toggleActive);
             {
                 edit.setDisable(!session.hasPermission("CATEGORIES_MANAGE"));
-                deactivate.setDisable(!session.hasPermission("CATEGORIES_MANAGE"));
+                toggleActive.setDisable(!session.hasPermission("CATEGORIES_MANAGE"));
                 edit.setOnAction(event -> openCategoryDialog(getItem()));
-                deactivate.setOnAction(event -> deactivate(getItem()));
+                toggleActive.setOnAction(event -> toggleActive(getItem()));
             }
             @Override protected void updateItem(Category category, boolean empty) {
                 super.updateItem(category, empty);
                 setGraphic(empty || category == null ? null : actions);
-                deactivate.setDisable(!session.hasPermission("CATEGORIES_MANAGE") || category == null || !category.isActive());
+                toggleActive.setText(category != null && category.isActive() ? "Desactivar" : "Activar");
+                toggleActive.setDisable(!session.hasPermission("CATEGORIES_MANAGE"));
             }
         });
         return column;
@@ -121,7 +122,7 @@ public final class CategoriesView extends VBox {
         try {
             if (name.getText().isBlank()) throw new IllegalArgumentException("El nombre es obligatorio.");
             Category category = new Category(editing ? selected.getId() : null,
-                    name.getText().trim(), description.getText().trim(), editing && selected.isActive());
+                    name.getText().trim(), description.getText().trim(), editing ? selected.isActive() : true);
             if (editing) context.categories().updateCategory(category);
             else context.categories().createCategory(category);
             refresh(search.getText());
@@ -130,16 +131,19 @@ public final class CategoriesView extends VBox {
         }
     }
 
-    private void deactivate(Category category) {
+    private void toggleActive(Category category) {
         session.requirePermission("CATEGORIES_MANAGE");
-        if (category == null || !category.isActive()) return;
+        if (category == null) return;
+        boolean activating = !category.isActive();
         Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmation.setTitle("Desactivar categoría");
-        confirmation.setHeaderText("¿Desactivar " + category.getName() + "?");
-        confirmation.setContentText("Los productos existentes conservarán esta categoría, pero no podrá asignarse a nuevos productos.");
+        confirmation.setTitle(activating ? "Activar categoría" : "Desactivar categoría");
+        confirmation.setHeaderText((activating ? "¿Activar " : "¿Desactivar ") + category.getName() + "?");
+        confirmation.setContentText(activating
+                ? "La categoría volverá a estar disponible para asignar a productos."
+                : "Los productos existentes conservarán esta categoría, pero no podrá asignarse a nuevos productos.");
         if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
         try {
-            category.setActive(false);
+            category.setActive(activating);
             context.categories().updateCategory(category);
             refresh(search.getText());
         } catch (RuntimeException error) {
