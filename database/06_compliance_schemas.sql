@@ -123,7 +123,6 @@ COMMENT ON TABLE app.inventory_movements IS 'Historial de entradas, salidas, ven
 
 COMMIT;
 
--- The application uses unqualified table names (for example, SELECT * FROM products).
--- This database-level search_path keeps those statements compatible after moving tables.
--- Existing connections must reconnect for the new setting to take effect.
-ALTER DATABASE akron_db SET search_path TO app, public;
+-- Java uses unqualified table names. The login role receives search_path in
+-- 08_compliance_security_indexes.sql, after that role has been created.
+-- Existing application connections must reconnect after the role setting is applied.
