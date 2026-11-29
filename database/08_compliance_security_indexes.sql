@@ -27,8 +27,6 @@ ALTER ROLE rol_operacion NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
 ALTER ROLE rol_administracion NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
 ALTER ROLE rol_aplicacion WITH LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE;
 
-GRANT CONNECT ON DATABASE akron_db TO rol_aplicacion;
-
 GRANT USAGE ON SCHEMA app, reportes TO rol_lectura;
 GRANT SELECT ON ALL TABLES IN SCHEMA app TO rol_lectura;
 GRANT SELECT ON ALL TABLES IN SCHEMA reportes TO rol_lectura;
@@ -55,7 +53,7 @@ GRANT USAGE ON SCHEMA app, reportes TO rol_aplicacion;
 REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA app FROM PUBLIC;
 
 -- Default schema resolution preserves Java's unqualified SQL statements.
-ALTER ROLE rol_aplicacion IN DATABASE akron_db SET search_path TO app, public;
+ALTER ROLE rol_aplicacion SET search_path TO app, public;
 
 -- Indexes for foreign-key columns not already leading an existing index.
 CREATE INDEX IF NOT EXISTS idx_user_roles_role_id ON app.user_roles(role_id);
