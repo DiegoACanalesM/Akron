@@ -27,7 +27,7 @@
             <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version><configuration><useModulePath>false</useModulePath></configuration></plugin>
             <plugin>
                 <groupId>org.openjfx</groupId><artifactId>javafx-maven-plugin</artifactId><version>0.0.8</version>
-                <configuration><mainClass>com.negocio.analitica.desktop.AkronDesktopApplication</mainClass></configuration>
+                <configuration><mainClass>com.negocio.analitica.desktop.AkronLauncher</mainClass></configuration>
             </plugin>
             <plugin><groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.5.0</version></plugin>
             <plugin>
@@ -39,7 +39,7 @@
                         <manifest>
                             <addClasspath>true</addClasspath>
                             <classpathPrefix>lib/</classpathPrefix>
-                            <mainClass>com.negocio.analitica.desktop.AkronDesktopApplication</mainClass>
+                            <mainClass>com.negocio.analitica.desktop.AkronLauncher</mainClass>
                         </manifest>
                     </archive>
                 </configuration>
