@@ -27,13 +27,13 @@ $$;
 INSERT INTO app.user_roles(user_id, role_id)
 SELECT u.id, r.id
 FROM (SELECT id FROM app.users WHERE is_active = TRUE ORDER BY id LIMIT 1) u
-JOIN app.roles r ON r.name = 'OWNER'
+JOIN app.roles r ON r.name = 'EMPLOYEE'
 WHERE NOT EXISTS (
     SELECT 1 FROM app.user_roles ur WHERE ur.user_id = u.id
 );
 
 INSERT INTO app.user_permissions(user_id, permission_id, granted)
-SELECT u.id, p.id, TRUE
+SELECT u.id, p.id, FALSE
 FROM (SELECT id FROM app.users WHERE is_active = TRUE ORDER BY id LIMIT 1) u
 CROSS JOIN app.permissions p
 WHERE p.code = 'ANALYTICS_VIEW'
