@@ -44,7 +44,7 @@ BEGIN
             EXECUTE format('ALTER VIEW public.%I SET SCHEMA reportes', v_view);
         END IF;
     END LOOP;
-END $;
+END $$;
 
 -- The course guide requires report views to use the v_ prefix.
 ALTER VIEW reportes.vw_sale_totals RENAME TO v_sale_totals;
