@@ -44,7 +44,28 @@ BEGIN
             EXECUTE format('ALTER VIEW public.%I SET SCHEMA reportes', v_view);
         END IF;
     END LOOP;
-END $$;
+END $;
+
+-- The course guide requires report views to use the v_ prefix.
+ALTER VIEW reportes.vw_sale_totals RENAME TO v_sale_totals;
+ALTER VIEW reportes.vw_product_low_stock RENAME TO v_product_low_stock;
+ALTER VIEW reportes.vw_top_selling_products RENAME TO v_top_selling_products;
+ALTER VIEW reportes.vw_sales_by_day RENAME TO v_sales_by_day;
+
+-- Compatibility aliases in public preserve any existing unqualified Java
+-- references to the former vw_* names while canonical views live in reportes.
+CREATE OR REPLACE VIEW public.vw_sale_totals AS
+SELECT sale_id, sale_date, status, customer_id, user_id, payment_method_id, total
+FROM reportes.v_sale_totals;
+CREATE OR REPLACE VIEW public.vw_product_low_stock AS
+SELECT product_id, product_name, stock, minimum_stock, category_id, category_name
+FROM reportes.v_product_low_stock;
+CREATE OR REPLACE VIEW public.vw_top_selling_products AS
+SELECT product_id, product_name, units_sold, sales_amount
+FROM reportes.v_top_selling_products;
+CREATE OR REPLACE VIEW public.vw_sales_by_day AS
+SELECT sale_day, sales_count, sales_amount
+FROM reportes.v_sales_by_day;
 
 -- Apply the naming convention required by the validator.
 DO $$
