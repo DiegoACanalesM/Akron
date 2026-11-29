@@ -5,13 +5,15 @@ on:
   push:
     branches:
       - feature/javafx-desktop-ui
+    tags:
+      - 'v*'
     paths:
       - 'pom.xml'
       - 'src/**'
       - '.github/workflows/build-windows-installer.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   package-windows:
@@ -51,3 +53,11 @@ jobs:
           path: target/installer/*.exe
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: AKRON ${{ github.ref_name }}
+          generate_release_notes: true
+          files: target/installer/*.exe
