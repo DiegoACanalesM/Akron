@@ -45,7 +45,7 @@ public final class UserManagementView extends VBox {
 
         username.setPromptText("Nombre de usuario");
         fullName.setPromptText("Nombre completo");
-        password.setPromptText("Contraseña (mínimo 10 caracteres)");
+        password.setPromptText("Contraseña (10 caracteres, mayúscula, minúscula y número)");
         for (TextField field : new TextField[]{username, fullName, password}) field.getStyleClass().add("input-field");
         Button create = new Button("Crear empleado");
         create.getStyleClass().add("primary-button");
