@@ -69,7 +69,7 @@ public final class LoginView extends BorderPane {
             confirmation.setPromptText("Confirmar contraseña");
             styleField(fullName); styleField(confirmation);
             form.getChildren().addAll(new Label("Nombre completo"), fullName,
-                    new Label("Contraseña (mínimo 10 caracteres)"), password,
+                    new Label("Contraseña (10 caracteres, mayúscula, minúscula y número)"), password,
                     new Label("Confirmación"), confirmation);
         } else {
             form.getChildren().addAll(new Label("Contraseña"), password);
@@ -97,8 +97,8 @@ public final class LoginView extends BorderPane {
                 return;
             }
             if (context.needsOwnerSetup()) {
-                if (fullName.getText().isBlank() || password.getText().length() < 10) {
-                    feedback.setText("Completa el nombre y usa al menos 10 caracteres.");
+                if (fullName.getText().isBlank()) {
+                    feedback.setText("Completa el nombre.");
                     return;
                 }
                 if (!password.getText().equals(confirmation.getText())) {
