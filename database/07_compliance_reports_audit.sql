@@ -4,7 +4,7 @@
 
 BEGIN;
 
-CREATE OR REPLACE VIEW reportes.vw_customer_purchase_summary AS
+CREATE OR REPLACE VIEW reportes.v_customer_purchase_summary AS
 SELECT
     c.id AS customer_id,
     c.name AS customer_name,
@@ -16,7 +16,7 @@ LEFT JOIN app.sales s ON s.customer_id = c.id
 LEFT JOIN app.sale_details sd ON sd.sale_id = s.id
 GROUP BY c.id, c.name;
 
-COMMENT ON VIEW reportes.vw_customer_purchase_summary IS
+COMMENT ON VIEW reportes.v_customer_purchase_summary IS
     'Resumen de cantidad de ventas completadas y valor comprado por cliente.';
 
 CREATE OR REPLACE FUNCTION app.fn_stock_disponible(p_product_id BIGINT)
@@ -123,7 +123,7 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE PROCEDURE app.sp_set_product_active(
+CREATE OR REPLACE PROCEDURE app.pr_set_product_active(
     p_product_id BIGINT,
     p_active BOOLEAN
 )
