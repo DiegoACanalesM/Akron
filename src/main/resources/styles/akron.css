@@ -52,3 +52,42 @@
 .data-table .table-row-cell { -fx-background-color: white; }
 .data-table .table-row-cell:filled:hover { -fx-background-color: #f5f8ff; }
 .data-table .table-row-cell:empty { -fx-background-color: white; }
+
+.notification-button {
+    -fx-background-color: #fff4df;
+    -fx-text-fill: #8a4b08;
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-padding: 10px 14px;
+    -fx-background-radius: 9px;
+    -fx-border-color: #f0d39e;
+    -fx-border-radius: 9px;
+    -fx-cursor: hand;
+}
+.notification-button:hover { -fx-background-color: #ffe9c2; }
+.notification-panel {
+    -fx-background-color: white;
+    -fx-background-radius: 12px;
+    -fx-border-color: #e0e8f2;
+    -fx-border-radius: 12px;
+    -fx-effect: dropshadow(gaussian, rgba(18,43,77,0.16), 16, 0.15, 0, 5);
+}
+.notification-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #122b4d;
+}
+.notification-subtitle, .notification-empty {
+    -fx-font-size: 12px;
+    -fx-text-fill: #667991;
+}
+.notification-product {
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #a33a24;
+}
+.notification-item {
+    -fx-padding: 9px;
+    -fx-background-color: #fff8ed;
+    -fx-background-radius: 8px;
+}
