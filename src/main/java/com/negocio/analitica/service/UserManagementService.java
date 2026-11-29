@@ -74,6 +74,18 @@ public final class UserManagementService {
         if (password == null || password.length < 10) {
             throw new IllegalArgumentException("La contraseña debe tener al menos 10 caracteres.");
         }
+        boolean hasUppercase = false;
+        boolean hasLowercase = false;
+        boolean hasDigit = false;
+        for (char character : password) {
+            if (Character.isUpperCase(character)) hasUppercase = true;
+            else if (Character.isLowerCase(character)) hasLowercase = true;
+            else if (Character.isDigit(character)) hasDigit = true;
+        }
+        if (!hasUppercase || !hasLowercase || !hasDigit) {
+            throw new IllegalArgumentException(
+                    "La contraseña debe incluir al menos una mayúscula, una minúscula y un número.");
+        }
     }
 
     private static void clear(char[] password) {
