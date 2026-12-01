@@ -1,16 +1,33 @@
 -- AKRON - Fictional dataset for the academic PostgreSQL validator.
 -- Run only on a disposable evaluation database after scripts 01-08.
--- Requires at least one active user created through AKRON's secure setup flow.
+-- Creates a validation-only account with an unusable password marker if no active
+-- account exists. This account is not intended and cannot be used to log in.
 -- Do NOT run against a production database or a database containing real customer data.
 \set ON_ERROR_STOP on
 
 BEGIN;
 
+-- The database-only academic package must not depend on launching the Java app.
+-- The marker below is deliberately NOT a valid password hash.
+INSERT INTO app.users (username, password_hash, full_name, is_active)
+SELECT
+    '__validation_seed__',
+    '!NO_LOGIN_VALIDATION_ONLY!',
+    'Usuario técnico de validación académica',
+    TRUE
+WHERE NOT EXISTS (
+    SELECT 1 FROM app.users WHERE is_active = TRUE
+)
+ON CONFLICT (username) DO UPDATE
+SET is_active = TRUE,
+    password_hash = EXCLUDED.password_hash,
+    full_name = EXCLUDED.full_name;
+
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM app.users WHERE is_active = TRUE) THEN
         RAISE EXCEPTION
-            'Create an active AKRON user first. This seed does not create passwords or accounts.';
+            'No active user could be prepared for validation.';
     END IF;
 
     IF EXISTS (
