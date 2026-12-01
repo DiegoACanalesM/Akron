@@ -6,61 +6,62 @@ archivo oficial `verificar_proyecto.sql`. No modifica código Java.
 ## Estado y precauciones
 
 - Los scripts originales `01_create_database.sql` a `05_initial_data.sql`
-  se conservan sin cambios.
+  se conservan.
 - Los scripts de cumplimiento no se ejecutan automáticamente durante la
   instalación normal.
-- No ejecutar una migración sobre una base con datos reales sin respaldo y
-  revisión previa.
-- `09_validation_seed.sql` es exclusivamente para una base de evaluación
-  desechable y utiliza datos ficticios.
+- No ejecutar una migración sobre una base con datos reales sin respaldo.
+- `09_validation_seed.sql` utiliza datos ficticios y está destinado únicamente
+  a una base desechable de evaluación.
 - El validador oficial debe conservarse intacto.
 
-## Orden para una base de evaluación
+## Orden para una base académica independiente
 
 1. Crear la base y aplicar los scripts originales 01 a 05.
-2. Crear el primer usuario activo de AKRON mediante el flujo seguro de la
-   aplicación.
-3. Ejecutar `06_compliance_schemas.sql`.
-4. Ejecutar `07_compliance_reports_audit.sql`.
-5. Ejecutar `08_compliance_security_indexes.sql`.
-6. Establecer una contraseña segura para `rol_aplicacion` fuera del repositorio.
-7. Configurar el entorno Java con `AKRON_DB_USER=rol_aplicacion` y
-   `AKRON_DB_PASSWORD` sin guardar la contraseña en archivos versionados.
-8. Ejecutar `09_validation_seed.sql` únicamente en la base desechable de
-   evaluación.
-9. Ejecutar el verificador oficial y guardar la salida en evidencias.
+2. Ejecutar `06_compliance_schemas.sql`.
+3. Ejecutar `07_compliance_reports_audit.sql`.
+4. Ejecutar `08_compliance_security_indexes.sql`.
+5. Ejecutar `09_validation_seed.sql`.
+6. Ejecutar el verificador oficial `verificar_proyecto.sql` desde `psql` y
+   guardar su salida como evidencia, cuando se disponga de PostgreSQL.
+
+La semilla 09 crea un usuario técnico de validación si la base no tiene un
+usuario activo. El valor almacenado en `password_hash` es un marcador inválido
+deliberadamente: no constituye una contraseña ni permite autenticación. Por
+eso, la preparación académica no necesita abrir la aplicación Java.
 
 ## Compatibilidad Java
 
-Las tablas conservan sus nombres. La base establece `search_path = app, public`
-para que consultas Java no calificadas como `SELECT ... FROM products`
-resuelvan el objeto en el esquema `app`.
+Las tablas conservan sus nombres. El rol `rol_aplicacion` recibe
+`search_path = app, public` para que consultas Java no calificadas como
+`SELECT ... FROM products` resuelvan la tabla en el esquema `app`.
 
 El cambio de `search_path` se aplica a conexiones nuevas. Reiniciar la
-aplicación después de la migración.
+aplicación después de una migración y configurar las credenciales fuera del
+repositorio.
 
 ## Seguridad
 
-El rol `rol_aplicacion` se crea sin contraseña. Establecerla por un canal local
-seguro, por ejemplo con el comando interactivo `\password rol_aplicacion` en psql.
-No incluir contraseñas reales en SQL versionado.
+El rol `rol_aplicacion` se crea sin contraseña. Si se necesita ejecutar la
+aplicación, establecer una contraseña local segura mediante `\\password
+rol_aplicacion` en `psql`. No incluir contraseñas reales en SQL versionado.
 
 Los tres roles de grupo son:
 - `rol_lectura`: lectura.
 - `rol_operacion`: operaciones CRUD de la aplicación.
 - `rol_administracion`: administración de datos.
 
-## Limitaciones conocidas que deben probarse
+## Limitaciones y alcance de la revisión
 
 - Los triggers de auditoría registran el usuario de PostgreSQL, no el usuario
   humano autenticado dentro de AKRON.
 - El trigger de inventario comprueba que `stock_after` coincida con el stock
-  actual del producto. Debe verificarse con las pruebas de ventas, reversión y
-  ajustes antes de utilizarlo en una instalación real.
-- La semilla académica requiere un usuario activo y catálogos base creados.
-- El verificador comprueba cantidades y estructura; la calidad funcional se
-  debe demostrar con las pruebas y el informe del proyecto.
-
+  actual del producto. Su comportamiento con ventas, reversiones y ajustes
+  requiere pruebas reales antes de utilizarlo en producción.
+- El verificador comprueba estructura y cantidades; no demuestra por sí solo
+  la calidad funcional del sistema.
+- Esta entrega fue revisada estáticamente. Sin ejecutar PostgreSQL no se puede
+  certificar que los scripts compilen, que el verificador produzca todos los
+  estados esperados ni que las operaciones funcionen en tiempo de ejecución.
 
 ## Convenciones académicas y compatibilidad
 
@@ -69,10 +70,9 @@ alias de compatibilidad `public.vw_*` para no romper consultas existentes que
 pudieran referenciar los nombres anteriores.
 
 Los roles PostgreSQL usan el prefijo `rol_`: `rol_lectura`,
-`rol_operacion`, `rol_administracion` y `rol_aplicacion`. Configurar
-`AKRON_DB_USER=rol_aplicacion` y `AKRON_DB_PASSWORD` en el entorno, sin
-cambiar código Java.
+`rol_operacion`, `rol_administracion` y `rol_aplicacion`.
 
 Los nombres plurales de las tablas se conservan por compatibilidad con las
-consultas Java actuales. La guía pide tablas en singular; esta diferencia queda
-documentada como decisión de compatibilidad y debe revisarse con el docente.
+consultas Java actuales. La guía del curso solicita tablas en singular; esta
+diferencia queda documentada como decisión de compatibilidad y debe consultarse
+con el docente.
