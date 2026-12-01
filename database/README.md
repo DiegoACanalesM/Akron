@@ -1,45 +1,52 @@
 # Scripts PostgreSQL de AKRON
 
+Este paquete contiene exclusivamente la base de datos PostgreSQL de AKRON.
+
+## Instalación base
+
 Ejecutar en este orden:
 
-1. 01_create_database.sql conectado a la base administrativa postgres.
-2. Conectarse a akron_db.
-3. 02_create_tables.sql.
-4. 03_create_indexes.sql.
-5. 04_create_views.sql.
-6. 05_initial_data.sql.
+1. `01_create_database.sql` conectado a la base administrativa `postgres`.
+2. Conectarse a `akron_db`.
+3. `02_create_tables.sql`.
+4. `03_create_indexes.sql`.
+5. `04_create_views.sql`.
+6. `05_initial_data.sql`.
 
 ## Desde pgAdmin
 
-Abrir Query Tool conectado a postgres y ejecutar el primer script. Luego cambiar la conexión a akron_db y ejecutar los scripts restantes, uno por uno y en orden.
+Abrir Query Tool conectado a `postgres` y ejecutar el primer script. Luego cambiar la conexión a `akron_db` y ejecutar los scripts restantes, uno por uno y en orden.
 
 ## Desde psql
 
-~~~bash
+```bash
 psql -U postgres -d postgres -f database/01_create_database.sql
 psql -U postgres -d akron_db -f database/02_create_tables.sql
 psql -U postgres -d akron_db -f database/03_create_indexes.sql
 psql -U postgres -d akron_db -f database/04_create_views.sql
 psql -U postgres -d akron_db -f database/05_initial_data.sql
-~~~
+```
 
-El primer script requiere privilegio CREATEDB. No se ejecuta conectado a akron_db.
+El primer script requiere privilegio `CREATEDB`. No se ejecuta conectado a `akron_db`.
 
-## Notas
+## Preparación académica
 
-- Son scripts para una base nueva; no migran datos de SQLite.
-- No se versionan credenciales ni contraseñas.
-- El primer usuario OWNER debe crearse mediante un flujo de configuración inicial seguro.
-- Probar en desarrollo antes de usar datos reales.
-- Preparar respaldos periódicos y probar la restauración.
+Para preparar una base independiente de evaluación y cubrir la estructura solicitada por el verificador del curso, ejecutar también los scripts:
 
+7. `06_compliance_schemas.sql`.
+8. `07_compliance_reports_audit.sql`.
+9. `08_compliance_security_indexes.sql`.
+10. `09_validation_seed.sql`.
 
-## Preparación para el verificador académico
+El script 09 crea un usuario técnico de validación solo si no existe un usuario activo. Su marcador de contraseña no es un hash válido y no permite iniciar sesión. No requiere abrir AKRON ni configurar Java.
 
-Los scripts `06_compliance_schemas.sql` a `09_validation_seed.sql` son
-opcionales y están separados de la instalación normal para no cambiar el flujo
-actual de la aplicación sin revisión.
+La semilla 09 inserta datos ficticios y solo debe utilizarse en una base desechable de evaluación. No ejecutarla sobre una base con información real ni repetirla sobre la misma base ya sembrada.
 
-Consulta [COMPLIANCE_README.md](COMPLIANCE_README.md) antes de utilizarlos.
-La migración de esquemas requiere respaldo previo. La semilla contiene datos
-ficticios y solo debe ejecutarse en una base desechable de evaluación.
+## Alcance y seguridad
+
+- Los scripts originales 01 a 05 crean la estructura funcional inicial de AKRON.
+- Los scripts 06 a 08 agregan esquemas académicos, vistas, rutinas, auditoría, roles e índices.
+- No se incluyen usuarios ni contraseñas reales.
+- El rol `rol_aplicacion` se crea sin contraseña; si se usa la aplicación, establecerla por un canal local seguro.
+- No ejecutar migraciones sobre una instalación existente sin respaldo.
+- La revisión realizada sin PostgreSQL es estática: no equivale a una ejecución ni a un resultado del verificador.
